@@ -21,8 +21,15 @@ function escHtml(s: string): string {
 }
 
 function showScreen(id: string): void {
-  document.querySelectorAll('.screen').forEach((el) => el.classList.add('hidden'));
-  $(id)?.classList.remove('hidden');
+  document.querySelectorAll('.screen').forEach((el) => {
+    el.classList.remove('active');
+    el.classList.add('hidden');
+  });
+  const target = $(id);
+  if (target) {
+    target.classList.remove('hidden');
+    target.classList.add('active');
+  }
 }
 
 function playerAvatar(p: { name: string; color: string }): string {

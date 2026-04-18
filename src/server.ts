@@ -98,12 +98,18 @@ function calculateResults(room: Room): RoundResult {
   const sum = answered.reduce((s, p) => s + p.answer!, 0);
   const average = answered.length > 0 ? sum / answered.length : 5;
 
-  let maxDist = -1;
-  let outlierId = '';
-  let outlierName = '';
+  const answerCounts = new Map<number, number>();
+  for (const p of answered) {
+    answerCounts.set(p.answer!, (answerCounts.get(p.answer!) ?? 0) + 1);
+  }
 
   const answers: { player: PublicPlayer; answer: number }[] = [];
   const pointsAwarded: Record<string, number> = {};
+
+  let outlierId = '';
+  let outlierName = '';
+  let bestDist = -1;
+  let bestCount = Infinity;
 
   for (const p of room.players) {
     const ans = p.answer ?? Math.round(average);
@@ -114,8 +120,12 @@ function calculateResults(room: Room): RoundResult {
     p.score += points;
     pointsAwarded[p.id] = points;
 
-    if (dist > maxDist) {
-      maxDist = dist;
+    const count = answerCounts.get(ans) ?? 1;
+
+    // Outlier = most unique answer first, then furthest from average
+    if (count < bestCount || (count === bestCount && dist > bestDist)) {
+      bestDist = dist;
+      bestCount = count;
       outlierId = p.id;
       outlierName = p.name;
     }
